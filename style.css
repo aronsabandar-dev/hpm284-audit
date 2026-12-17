@@ -495,3 +495,219 @@ html, body { height: 100%; background: var(--bg); color: var(--text); font-famil
 
 /* ===== HISTORY EMPTY STATE ===== */
 .detail-empty { font-size: 11px; color: var(--text3); padding: 3px 0; }
+
+/* =====================================================================
+   FOOD SAFETY: APPROVAL, NOTIFIKASI & DASHBOARD (v7)
+   ===================================================================== */
+:root { --orange: #ff8800; }
+
+/* Pesan toast boleh lebih dari satu baris di HP */
+.toast { max-width: calc(100vw - 32px); white-space: normal; text-align: center; line-height: 1.45; }
+
+/* Peran di topbar */
+.user-badge .role-badge {
+  font-size: 9px; font-weight: 700; letter-spacing: 1px; color: var(--yellow);
+  border: 1px solid rgba(255,214,10,0.4); border-radius: 6px; padding: 1px 5px;
+  font-family: 'JetBrains Mono', monospace; max-width: none;
+}
+
+/* Banner ajakan mengaktifkan notifikasi */
+.notif-banner {
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+  padding: 9px 12px 9px 16px; background: rgba(0,212,255,0.06);
+  border-bottom: 1px solid var(--border); font-size: 12px; line-height: 1.45; color: var(--text2);
+}
+.notif-banner span { flex: 1; }
+.notif-btn {
+  flex-shrink: 0; padding: 7px 12px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--accent-glow); border: 1px solid var(--accent2); color: var(--accent);
+  font-size: 11px; font-weight: 600; letter-spacing: 1px; font-family: 'JetBrains Mono', monospace;
+}
+.notif-close {
+  flex-shrink: 0; width: 28px; height: 28px; border-radius: 6px; cursor: pointer;
+  background: none; border: 1px solid var(--border); color: var(--text3); font-size: 16px; line-height: 1;
+}
+
+/* Titik penanda di menu Food Safety (menunggu approval / dikembalikan) */
+.nav-item.has-badge::after {
+  content: ''; position: absolute; top: 9px; left: calc(50% + 7px);
+  width: 8px; height: 8px; border-radius: 50%; background: var(--yellow);
+  box-shadow: 0 0 0 2px var(--bg2);
+}
+
+/* Tab Checklist | Dashboard */
+.fs-tabs {
+  display: flex; gap: 4px; padding: 3px; margin-bottom: 12px;
+  background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px;
+}
+.fs-tab {
+  flex: 1; padding: 8px 10px; border: none; border-radius: 7px; cursor: pointer; background: none;
+  color: var(--text3); font-size: 12px; font-weight: 600; letter-spacing: 0.5px; font-family: 'Inter', sans-serif;
+}
+.fs-tab.active { background: var(--accent-glow); color: var(--accent); box-shadow: inset 0 0 0 1px var(--border2); }
+
+/* Banner status di checklist Food Safety */
+#fs-status { margin-bottom: 10px; }
+.fs-status {
+  display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px;
+  border-radius: var(--radius-sm); border: 1px solid; font-size: 12px; line-height: 1.45;
+}
+.fs-status strong { display: block; font-size: 12px; color: var(--text); }
+.fs-status span { color: var(--text2); }
+.fs-status-icon { font-size: 15px; line-height: 1.2; }
+.fs-status-wait { background: rgba(255,214,10,0.07); border-color: rgba(255,214,10,0.35); }
+.fs-status-wait .fs-status-icon { color: var(--yellow); }
+.fs-status-ok { background: rgba(0,255,157,0.06); border-color: rgba(0,255,157,0.3); }
+.fs-status-ok .fs-status-icon { color: var(--green); }
+.fs-status-return { background: rgba(255,136,0,0.08); border-color: rgba(255,136,0,0.4); }
+.fs-status-return .fs-status-icon { color: var(--orange); }
+
+/* Item terkunci & sorotan item yang belum lengkap */
+.audit-item.locked .toggle-btn { cursor: not-allowed; opacity: 0.45; }
+.audit-item.locked .toggle-btn.selected { opacity: 1; }
+.audit-item.locked .note-input { opacity: 0.8; }
+.audit-item.flash { animation: fsFlash 1.8s ease; }
+@keyframes fsFlash {
+  0%, 55% { box-shadow: 0 0 0 2px var(--yellow); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.btn-submit.btn-secondary { background: rgba(255,255,255,0.03); border-color: var(--border2); color: var(--text2); box-shadow: none; }
+
+/* Chip status (selalu ikon + teks, tidak hanya warna) */
+.fs-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px;
+  border: 1px solid var(--border2); font-size: 11px; font-weight: 600; white-space: nowrap; color: var(--text2);
+}
+.fs-chip.st-submitted { color: var(--yellow); border-color: rgba(255,214,10,0.4); background: rgba(255,214,10,0.08); }
+.fs-chip.st-approved { color: var(--green); border-color: rgba(0,255,157,0.35); background: rgba(0,255,157,0.07); }
+.fs-chip.st-returned { color: var(--orange); border-color: rgba(255,136,0,0.45); background: rgba(255,136,0,0.08); }
+.fs-grade {
+  display: inline-block; padding: 1px 6px; border-radius: 6px; border: 1px solid;
+  font-size: 10px; font-weight: 700; letter-spacing: 1px; font-family: 'JetBrains Mono', monospace;
+}
+
+/* Kartu dashboard Food Safety */
+.fs-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px; margin-bottom: 10px;
+}
+.fs-card.st-submitted { border-color: rgba(255,214,10,0.35); }
+.fs-card.st-approved { border-color: rgba(0,255,157,0.3); }
+.fs-card.st-returned { border-color: rgba(255,136,0,0.4); }
+.fs-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.fs-card-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.fs-card .btn-fs-link { margin-top: 0; flex-shrink: 0; }
+.fs-meta { margin-top: 10px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--text2); }
+.fs-meta b { color: var(--text); font-weight: 600; }
+.fs-return-quote {
+  margin-top: 8px; padding: 8px 10px; border-left: 2px solid var(--orange); border-radius: 0 6px 6px 0;
+  background: rgba(255,136,0,0.06); font-size: 12px; color: var(--text2); white-space: pre-wrap;
+}
+.fs-wait-note { margin-top: 10px; font-size: 11px; color: var(--text3); }
+.fs-card-issues { margin-top: 10px; }
+
+.fs-review { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.fs-review-actions { display: flex; gap: 8px; }
+.btn-approve, .btn-return {
+  flex: 1; padding: 11px 10px; border-radius: var(--radius-sm); cursor: pointer;
+  font-size: 12px; font-weight: 600; letter-spacing: 1px; font-family: 'JetBrains Mono', monospace;
+}
+.btn-approve { background: rgba(0,255,157,0.12); border: 1px solid rgba(0,255,157,0.5); color: var(--green); }
+.btn-return { background: rgba(255,136,0,0.08); border: 1px solid rgba(255,136,0,0.45); color: var(--orange); }
+.btn-return.solid { margin-top: 8px; width: 100%; background: rgba(255,136,0,0.16); }
+.btn-approve:disabled, .btn-return:disabled { opacity: 0.45; cursor: not-allowed; }
+.fs-return-box { margin-top: 8px; }
+
+.fs-notif {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 12px; margin-bottom: 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: rgba(255,255,255,0.02); font-size: 12px; color: var(--text2);
+}
+.fs-notif.on { color: var(--green); border-color: rgba(0,255,157,0.25); }
+.fs-notif.warn { color: var(--text2); border-color: rgba(255,214,10,0.3); }
+
+.stat-sub { margin-top: 6px; font-size: 11px; color: var(--text3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* Grafik skor 14 hari */
+.fsc-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 12px 8px; }
+.fsc { --plot-h: 120px; position: relative; display: flex; gap: 6px; padding-top: 16px; }
+.fsc-yaxis { position: relative; width: 30px; height: var(--plot-h); flex-shrink: 0; }
+.fsc-yaxis span {
+  position: absolute; right: 0; transform: translateY(50%);
+  font-size: 9.5px; color: var(--text3); font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums;
+}
+.fsc-main { position: relative; flex: 1; min-width: 0; }
+.fsc-layer { position: absolute; left: 0; right: 0; top: 0; height: var(--plot-h); pointer-events: none; }
+.fsc-gridline { position: absolute; left: 0; right: 0; height: 1px; background: rgba(255,255,255,0.06); }
+.fsc-gridline.base { background: rgba(255,255,255,0.14); }
+.fsc-ref {
+  position: absolute; left: 0; right: 0; height: 1.5px; transform: translateY(50%);
+  background-image: linear-gradient(90deg, var(--text2) 6px, transparent 6px); background-size: 10px 1.5px;
+}
+.fsc-yaxis span.fsc-yref { color: var(--text2); font-weight: 600; }
+.fsc-cols { position: relative; z-index: 1; display: flex; }
+.fsc-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; outline: none; cursor: default; border-radius: 4px; }
+.fsc-col:focus-visible { box-shadow: 0 0 0 1px var(--accent2); }
+.fsc-cell { position: relative; width: 100%; height: var(--plot-h); display: flex; justify-content: center; align-items: flex-end; }
+.fsc-bar { width: min(12px, 62%); background: #64748b; border-radius: 4px 4px 0 0; transition: filter 0.15s; }
+.fsc-col.today .fsc-bar { background: var(--accent); }
+.fsc-col.hover .fsc-bar, .fsc-col:focus-visible .fsc-bar { filter: brightness(1.35); }
+.fsc-val {
+  position: absolute; left: 50%; transform: translate(-50%, -3px); white-space: nowrap;
+  font-size: 10px; font-weight: 600; color: var(--text);
+}
+.fsc-x { height: 18px; line-height: 18px; font-size: 9.5px; color: var(--text3); font-variant-numeric: tabular-nums; }
+.fsc-col.today .fsc-x { color: var(--text); font-weight: 600; }
+.fsc-ref-layer { z-index: 2; }
+.fsc-tip {
+  position: absolute; z-index: 5; top: 0; pointer-events: none; display: flex; flex-direction: column; gap: 1px;
+  padding: 6px 9px; border-radius: 8px; background: var(--bg3); border: 1px solid var(--border2);
+  font-size: 11px; color: var(--text2); white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+}
+.fsc-tip strong { font-size: 14px; color: var(--text); }
+.fsc-caption { margin-top: 6px; font-size: 10.5px; color: var(--text3); }
+
+/* Daftar riwayat (versi tabel dari grafik) */
+.fs-hist-row {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.fs-hist-date { font-size: 12px; color: var(--text); font-weight: 500; }
+.fs-hist-score { font-size: 12px; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+.fs-hist-by { font-size: 11px; color: var(--text3); }
+.fs-muted { font-size: 11px; color: var(--text3); }
+
+/* Temuan tersering */
+.fs-top-row { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.fs-top-count {
+  flex-shrink: 0; min-width: 34px; text-align: center; padding: 2px 6px; border-radius: 6px;
+  border: 1px solid rgba(255,68,102,0.35); color: var(--red); font-size: 11px; font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+}
+.fs-top-text { font-size: 12px; color: var(--text2); line-height: 1.4; }
+.fs-top-text small { display: block; font-size: 10px; color: var(--text3); letter-spacing: 0.5px; }
+.issue-by { font-size: 10px; color: var(--text3); margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+
+/* Log aktivitas Food Safety */
+.log-dot.fs-submit { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+.log-dot.fs-approve { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.log-dot.fs-return { background: var(--orange); box-shadow: 0 0 6px var(--orange); }
+
+.modal-note { font-size: 12px; color: var(--text2); }
+.refreshing { opacity: 0.55; transition: opacity 0.2s; }
+
+/* v8: item Food Safety Checklist (cpv9) dengan poin otomatis */
+.audit-item.auto { border-style: dashed; border-color: var(--border2); }
+.item-auto { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; font-size: 12px; color: var(--text2); margin-top: 8px; }
+.item-auto b { color: var(--text); }
+.item-auto-sub { flex-basis: 100%; font-size: 11px; color: var(--text3); }
+.auto-score {
+  flex-shrink: 0; min-width: 64px; padding: 6px 8px; text-align: center;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: rgba(255,255,255,0.03);
+  font-family: 'JetBrains Mono', monospace;
+}
+.auto-score b { display: block; font-size: 18px; line-height: 1.1; }
+.auto-score b small { font-size: 11px; color: var(--text3); font-weight: 600; }
+.auto-score span { display: block; margin-top: 2px; font-size: 9px; letter-spacing: 1px; color: var(--text3); }
+.detail-auto { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+.detail-auto b { font-family: 'JetBrains Mono', monospace; }

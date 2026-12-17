@@ -1,0 +1,14 @@
+{
+  "name": "hpm284-audit",
+  "version": "2.1.0",
+  "private": true,
+  "description": "HPM284 Audit Checker - Hypermart 284 Ambon City Center",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.6.0",
+    "web-push": "^4.0.0"
+  }
+}

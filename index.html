@@ -46,7 +46,7 @@
       <div class="form-group">
         <label class="form-label">PIN AKSES</label>
         <div class="pin-wrapper">
-          <input type="password" id="input-pin" class="form-input" placeholder="••••••" maxlength="10" autocomplete="off" />
+          <input type="password" id="input-pin" class="form-input" placeholder="••••••" maxlength="32" autocomplete="off" />
           <button class="pin-toggle" onclick="togglePin()">👁</button>
         </div>
       </div>
@@ -70,12 +70,15 @@
       <div class="user-badge">
         <div class="user-dot"></div>
         <span id="topbar-name">-</span>
+        <span id="topbar-role" class="role-badge hidden">SPV</span>
       </div>
       <button class="btn-icon" onclick="doLogout()" title="Keluar">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
       </button>
     </div>
   </header>
+
+  <div id="notif-banner" class="notif-banner hidden" role="status"></div>
 
   <nav class="bottom-nav">
     <button class="nav-item active" onclick="showScreen('checklist')" id="nav-checklist">
@@ -147,6 +150,11 @@
           <span class="ring-pct" id="fs-ring-pct">0%</span>
         </div>
       </div>
+      <div class="fs-tabs" role="tablist" aria-label="Food Safety">
+        <button class="fs-tab active" role="tab" aria-selected="true" onclick="showScreen('foodsafety')">Checklist</button>
+        <button class="fs-tab" role="tab" aria-selected="false" onclick="showScreen('fsdash')">Dashboard</button>
+      </div>
+      <div id="fs-status" class="hidden"></div>
       <div class="fs-info-bar">
         <span>🍽 Critical Control Points · 10 poin dalam Point SA</span>
       </div>
@@ -154,11 +162,30 @@
     <div class="checklist-body" id="fs-body"></div>
     <div class="submit-bar">
       <div class="submit-info">
-        <span>Food Safety tersimpan otomatis</span>
+        <span id="fs-submit-info">Food Safety tersimpan otomatis</span>
       </div>
-      <button class="btn-submit" onclick="showScreen('checklist')">
-        ← Kembali ke Point SA
+      <button class="btn-submit" id="btn-fs-submit" onclick="fsPrimaryAction()">
+        KIRIM KE SUPERVISOR
       </button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD FOOD SAFETY -->
+  <div id="view-fsdash" class="view">
+    <div class="view-header">
+      <div class="view-header-top">
+        <div>
+          <div class="view-title">DASHBOARD FOOD SAFETY</div>
+          <div class="view-date" id="fsdash-date">-</div>
+        </div>
+      </div>
+      <div class="fs-tabs" role="tablist" aria-label="Food Safety">
+        <button class="fs-tab" role="tab" aria-selected="false" onclick="showScreen('foodsafety')">Checklist</button>
+        <button class="fs-tab active" role="tab" aria-selected="true" onclick="showScreen('fsdash')">Dashboard</button>
+      </div>
+    </div>
+    <div class="dashboard-body" id="fsdash-body">
+      <div class="loading-state"><div class="spinner"></div><span>Memuat dashboard...</span></div>
     </div>
   </div>
 
@@ -203,7 +230,7 @@
     <div class="modal-icon success">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
     </div>
-    <div class="modal-title">LAPORAN TERKIRIM</div>
+    <div class="modal-title" id="modal-title">LAPORAN TERKIRIM</div>
     <div class="modal-desc" id="modal-desc">-</div>
     <button class="btn-modal" onclick="closeModal()">OK</button>
   </div>
@@ -211,16 +238,12 @@
 
 <script type="module" src="app.js"></script>
 <script>
-  // Force unregister old service workers and register new one
+  // Service worker v8: menyimpan file aplikasi agar bisa dibuka tanpa sinyal, dan menampilkan notifikasi.
+  // Registrasi TIDAK dihapus setiap halaman dibuka, karena langganan notifikasi push melekat padanya.
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations().then(regs => {
-      regs.forEach(reg => reg.unregister());
-    });
-    // Clear all caches
-    caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js?v=6')
-        .then(r => { r.update(); console.log('SW v6 registered'); })
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+        .then(r => { r.update().catch(() => {}); console.log('SW v8 registered'); })
         .catch(e => console.log('SW error:', e));
     });
   }
